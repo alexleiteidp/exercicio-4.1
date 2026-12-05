@@ -2,7 +2,7 @@
 
 Armazenamento em memória: zera quando o processo reinicia.
 """
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI(title="API de Tarefas (TODO list)")
@@ -33,3 +33,21 @@ def criar(tarefa: TarefaIn):
     _tarefas[_proximo_id] = nova
     _proximo_id += 1
     return nova
+
+
+def _buscar(tarefa_id: int) -> dict:
+    """Devolve a tarefa ou responde 404 se o id não existe."""
+    tarefa = _tarefas.get(tarefa_id)
+    if tarefa is None:
+        raise HTTPException(status_code=404, detail="Tarefa não encontrada")
+    return tarefa
+
+
+@app.get("/tarefas")
+def listar():
+    return list(_tarefas.values())
+
+
+@app.get("/tarefas/{tarefa_id}")
+def obter(tarefa_id: int):
+    return _buscar(tarefa_id)
